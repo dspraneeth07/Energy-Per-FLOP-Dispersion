@@ -1,0 +1,86 @@
+id: GAI-001
+title: "Energy per FLOP Is Not Constant: Measured Dispersion Across FLOP-Matched Training Workloads"
+authors: Dhadi Sai Praneeth Reddy
+repository: https://github.com/dspraneeth07/energy-per-flop-dispersion
+preregistration:
+  sha256: 62e6d47662bec2dcfb41d21caf9b381a9111bfc1891c7f2720a710cfddf05927
+  frozen_at: '2026-11-07'
+  original_sha256: 145ca41a7aa39f1d6c3551c10c8f7e5703e263a6be94f410e308cd0fdb142e88
+  files: [PREREGISTRATION.md, config.yaml]
+preregistration_gpu:
+  sha256: 5f83b7bf47184006df71d30101f4d9608eb22a1e89319b99ce80ec4ff1c43168
+  frozen_at: '2026-11-07'
+  original_sha256: 6e86c32a05a6963ccfc8ca60701e10eda926ff257d514895f3020161f26d3ba2
+  files: [PREREGISTRATION_GPU.md, config.gpu.yaml]
+# the original experiment record follows
+record:
+  experiment_id: GAI-001
+  id: GAI-001
+  codename: JouleLedger
+  slug: GAI-001
+  construct: Joule Dispersion Index
+  expression: D_J = max_w e(w) / min_w e(w) at equal FLOPs
+  class: Index
+  priority: P0
+  status: RUNNING
+  question: At an equal FLOP count, how far apart are the energy costs of different workloads on one CPU?
+  claim_type: NEW_BENCHMARK
+  novelty_status: documented_comparison
+  preregistration:
+    sha256: 62e6d47662bec2dcfb41d21caf9b381a9111bfc1891c7f2720a710cfddf05927
+    frozen_at: '2026-11-07'
+    amended_at: '2026-11-08'
+    original_sha256: 145ca41a7aa39f1d6c3551c10c8f7e5703e263a6be94f410e308cd0fdb142e88
+  energy:
+    default_source_tag: measured_windows_emi_rapl_pkg
+    fallback_source_tag: NOT_MEASURED
+    requires_measured: true
+  release:
+    tag: null
+    doi: null
+  colab: https://github.com/dspraneeth07/energy-per-flop-dispersion
+  license:
+    code: Apache-2.0
+    documents: CC-BY-4.0
+  title: 'JouleLedger: CPU energy accounting for FLOP-matched learning workloads'
+  preregistration_gpu:
+    sha256: 5f83b7bf47184006df71d30101f4d9608eb22a1e89319b99ce80ec4ff1c43168
+    frozen_at: '2026-11-07'
+    amended_at: '2026-11-08'
+    original_sha256: 6e86c32a05a6963ccfc8ca60701e10eda926ff257d514895f3020161f26d3ba2
+  sessions:
+  - session: cpu-session-1
+    date: '2026-11-08'
+    edition: cpu
+    status: INVALID_SESSION
+    hypothesis_verdict: LIMITED_BY_INSTRUMENTATION
+    energy_source: measured_windows_emi_rapl_pkg
+    dispersion_D: 93.5754
+    reason: reference-kernel CV 0.7817913932834611 exceeds 0.1
+    run_id: 840666ec5cca4bb5abee806e41e521ee
+    commit: cacc191ccf0b043608fc8b63ba2e5dfdff0b4fd2
+  - session: cpu-session-2
+    date: '2026-11-08'
+    edition: cpu
+    status: INVALID_SESSION
+    hypothesis_verdict: LIMITED_BY_INSTRUMENTATION
+    energy_source: measured_windows_emi_rapl_pkg
+    dispersion_D: 94.435
+    reason: reference-kernel CV 0.16479389567562364 exceeds 0.1
+    run_id: d129c5a8ec604a068996971981c83014
+    commit: a86d9e509c40e10139bf95d7b848b24067c5ee82
+  - session: gpu-session-1
+    date: '2026-11-08'
+    edition: gpu
+    status: INVALID_SESSION
+    hypothesis_verdict: LIMITED_BY_INSTRUMENTATION
+    energy_source: measured_nvml_power_integrated
+    dispersion_D: 26.0493
+    reason: reference-kernel CV 0.24854001037190976 exceeds 0.1
+    run_id: 5a0c9cda8db54afd85d854bb3a1e7363
+    commit: cf505eb9d867834f355d883b7b813982936823fc
+  primary_session: results/cpu-session-2
+  program:
+    name: the research programme
+    title: Thermodynamic Accounting of General Intelligence
+    repository: dspraneeth07/the research programme

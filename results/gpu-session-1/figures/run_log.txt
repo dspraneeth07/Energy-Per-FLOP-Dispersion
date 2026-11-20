@@ -1,0 +1,22 @@
+2026-11-08 11:40:23,145 foreign load before start: 3.99 cores
+2026-11-08 11:40:25,698 GPU edition on {'gpu_name': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'gpu_memory_bytes': 12820480000, 'cuda': '13.0', 'compute_capability': '12.0'}
+2026-11-08 11:40:25,730 pinned to [] on Intel(R) Core(TM) Ultra 9 275HX
+2026-11-08 11:42:20,033 instrument valid=True source=measured_nvml_power_integrated reasons=[] idle=4.782406332828479 load=87.74586789386039 rejected=['measured_nvml_gpu_board']
+2026-11-08 11:48:46,886 block 1 of 10 done
+2026-11-08 11:51:55,506 block 2 of 10 done
+2026-11-08 11:54:57,088 block 3 of 10 done
+2026-11-08 11:57:29,146 block 4 of 10 done
+2026-11-08 11:59:49,643 block 5 of 10 done
+2026-11-08 12:02:12,973 block 6 of 10 done
+2026-11-08 12:04:45,235 block 7 of 10 done
+2026-11-08 12:06:57,352 block 8 of 10 done
+2026-11-08 12:09:12,037 block 9 of 10 done
+2026-11-08 12:11:29,840 block 10 of 10 done
+2026-11-08 12:12:43,082 ablation threads done
+2026-11-08 12:12:52,317 ablation warmup done
+2026-11-08 12:15:02,416 ablation duration done
+2026-11-08 12:16:27,833 ablation flop_budget done
+2026-11-08 12:17:26,424 ablation tensor_size done
+2026-11-08 12:18:23,003 ablation precision done
+2026-11-08 12:19:27,289 ablation order done
+2026-11-08 12:20:31,386 done: mode=MEASURED_GPU_ENERGY status=INVALID_SESSION verdict=LIMITED_BY_INSTRUMENTATION

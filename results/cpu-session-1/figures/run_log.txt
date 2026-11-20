@@ -1,0 +1,21 @@
+2026-11-08 10:40:19,482 foreign load before start: 4.02 cores
+2026-11-08 10:40:20,647 pinned to [0, 1, 10, 11] on Intel(R) Core(TM) Ultra 9 275HX
+2026-11-08 10:41:14,185 instrument valid=True reasons=[] idle=15.502126235308138 load=21.02767406643527
+2026-11-08 10:47:01,286 block 1 of 10 done
+2026-11-08 10:49:31,087 block 2 of 10 done
+2026-11-08 10:52:11,122 block 3 of 10 done
+2026-11-08 10:54:53,518 block 4 of 10 done
+2026-11-08 10:57:40,016 block 5 of 10 done
+2026-11-08 11:00:06,273 block 6 of 10 done
+2026-11-08 11:02:38,325 block 7 of 10 done
+2026-11-08 11:05:11,590 block 8 of 10 done
+2026-11-08 11:08:05,633 block 9 of 10 done
+2026-11-08 11:10:51,572 block 10 of 10 done
+2026-11-08 11:13:10,701 ablation threads done
+2026-11-08 11:13:34,974 ablation warmup done
+2026-11-08 11:15:48,313 ablation duration done
+2026-11-08 11:17:23,140 ablation flop_budget done
+2026-11-08 11:18:24,287 ablation tensor_size done
+2026-11-08 11:19:00,896 ablation precision done
+2026-11-08 11:20:02,704 ablation order done
+2026-11-08 11:21:06,690 done: mode=MEASURED_CPU_ENERGY status=INVALID_SESSION verdict=LIMITED_BY_INSTRUMENTATION

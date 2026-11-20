@@ -1,0 +1,297 @@
+% TMLR version of the GAI-001 paper. Every number comes from ../numbers.tex, ../sessions.tex, ../provenance.tex and
+% ../tables/ (written by the package's report command and ../generate.py from results/*). None is typed by hand.
+% Anonymous submission:  pdflatex main            (default)
+% Preprint (named):      pdflatex "\def\PREPRINT{1}\input{main}"
+\documentclass[10pt]{article}
+\ifdefined\PREPRINT
+  \usepackage[preprint]{tmlr}
+\else
+  \usepackage{tmlr}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{url}
+\usepackage{seqsplit}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor={blue!60!black},citecolor={blue!60!black},urlcolor={blue!60!black},pdfauthor={},pdftitle={Energy per FLOP Is Not Constant}}
+\let\cite\citep   % generated tables use \cite in parenthetical positions
+\input{../numbers.tex}
+\input{../sessions.tex}
+\input{../provenance.tex}
+\newcommand{\hash}[1]{{\ttfamily\footnotesize\expandafter\seqsplit\expandafter{#1}}}
+
+\title{Energy per FLOP Is Not Constant: Measured Dispersion Across FLOP-Matched Training Workloads}
+
+\author{\name Dhadi Sai Praneeth Reddy \email dspraneeth07@gmail.com \\
+      \addr Department of Computer Science and Engineering, Vasavi College of Engineering (Autonomous), Hyderabad, India}
+
+\def\month{MM}
+\def\year{YYYY}
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The number of floating-point operations (FLOPs) a workload performs is widely used as a proxy for the energy it consumes. We test that proxy by direct measurement. Five families of neural-network training step (dense layers, convolutions, a recurrent cell, embedding lookups, and elementwise updates with sparse products) were matched to the same FLOP count within two percent and run on one laptop while energy was read from on-chip sensors that had first passed a load-response test: the CPU package through Intel RAPL and the GPU board through NVIDIA NVML. Hypotheses, decision rules, sample size and analysis were preregistered and fixed by a cryptographic digest before any confirmatory measurement. In the primary session, net CPU package energy per FLOP differed between the most and least efficient families by a factor of \SesCpuTwoD{} (95\% block-bootstrap interval \SesCpuTwoDLow{} to \SesCpuTwoDHigh); an independent earlier session gave \SesCpuOneD, and the GPU board gave \SesGpuOneD. CPU package power varied little across families, so energy followed runtime: on families held out from fitting, runtime alone predicted energy with \SesCpuTwoMapeTime\% mean absolute percentage error, against \SesCpuTwoMapeFlop\% for FLOPs alone, and shape-derived estimates of memory traffic did not help. No session met the preregistered stability criterion, because contention on the CPU and clock transitions on the GPU moved a fixed reference kernel by more than ten percent. We therefore report a replicated measurement, not a confirmatory verdict, and document every deviation from protocol.
+\end{abstract}
+
+% ======================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Claims about the efficiency of machine-learning systems are usually stated in operation counts: FLOPs, multiply-accumulates or parameters. These counts can be computed from a model's description without running it, they do not depend on hardware, and they make results from different laboratories look comparable. Reporting them as a proxy for energy and environmental cost has been argued for explicitly \citep{schwartz2020green}.
+
+A FLOP count is a statement about logic; energy is a statement about physics. Nothing in the definition of a FLOP fixes what it costs. On current processors, moving an operand from main memory costs one to three orders of magnitude more energy than the arithmetic done on it \citep{horowitz2014energy}, and how long a kernel runs depends on how its memory accesses use the cache hierarchy \citep{williams2009roofline}. Two workloads with the same FLOP count can keep a processor busy for very different times and draw very different energy. How large that difference is for real training steps is an empirical question, and it decides whether energy comparisons can rest on FLOPs at all.
+
+\paragraph{What we did.} We built five families of training step that each execute $6.15\times10^{9}$ FLOPs, within two percent, and measured their energy on one laptop with sensors that had to pass a load-response test before use. The hypotheses, thresholds and analysis were frozen and hashed before the first confirmatory window. We asked how much energy per FLOP differs across the families, and whether a ledger of FLOPs, estimated bytes and runtime predicts the energy of families it has not seen better than FLOPs alone.
+
+\paragraph{What we found.}
+\begin{enumerate}
+\item At equal FLOPs, net CPU package energy per FLOP spanned a factor of \SesCpuTwoD{} in the primary session (95\% interval \SesCpuTwoDLow{} to \SesCpuTwoDHigh), from the dense family to the embedding family. An independent earlier session gave \SesCpuOneD{} and the GPU board \SesGpuOneD{} (Section~\ref{sec:dispersion}).
+\item Package power was nearly flat across families, between \SesCpuTwoPowerMin{} and \SesCpuTwoPowerMax~W, so energy followed runtime. On held-out families, runtime predicted energy with \SesCpuTwoMapeTime\% error and FLOPs with \SesCpuTwoMapeFlop\%; shape-derived bytes made prediction worse (Section~\ref{sec:ledger}).
+\item No session met the preregistered stability criterion. On the CPU, other processes competed for the experiment's cores; on the GPU, the first window after each idle period ran faster. We report a replicated measurement, not a confirmatory finding, and describe the failure modes so that a future session can avoid them (Section~\ref{sec:validity}).
+\end{enumerate}
+Readers who report or compare the efficiency of learning systems can take from this that FLOP counts can mislead about energy by nearly two orders of magnitude for realistic training steps, that a single measurement of runtime on the target machine recovers most of the information, and what it takes to make such a measurement confirmatory.
+
+% ======================================================================
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Energy per operation and data movement.} \citet{horowitz2014energy} quantified the energy of arithmetic and memory access and showed that fetching an operand from off-chip memory costs far more than computing with it. The roofline model bounds performance by arithmetic rate and bandwidth \citep{williams2009roofline}; \citet{choi2013roofline} built an energy counterpart, $E=W\varepsilon_{\mathrm{flop}}+Q\varepsilon_{\mathrm{mem}}+\pi_0T$, fitted on microbenchmarks. Our full ledger has this form and is not claimed as new; what we examine is whether its terms, estimated from shapes, predict realistic training steps out of sample.
+
+\paragraph{FLOPs as a proxy.} \citet{dehghani2022efficiency} showed that parameters, FLOPs and throughput can rank models differently. \citet{asperti2022dissecting} found runtime differences of more than an order of magnitude between dense and convolutional layers at equal FLOPs, measuring time rather than energy. \citet{lai2018notallops} reported energy per operation varying fivefold across operator types on a microcontroller, with nearly constant power.
+
+\paragraph{Predicting and measuring energy.} Architecture-level predictors \citep{cai2017neuralpower,rodrigues2018finegrained} and RAPL-based layer estimates \citep{getzner2023accuracy} predict network energy with mixed success, and \citet{tripp2024measuring} fitted operation and memory costs across many training runs. RAPL is a model-assisted estimate whose accuracy has been characterised against external meters \citep{hackenberg2015haswell,khan2018rapl,schone2024alderlake}; software energy meters differ from external measurement by offsets that are not constant \citep{jay2023comparison,raffin2024dissecting}. Table~\ref{tab:compare} compares the closest studies. None combines FLOP-matched workloads, training rather than inference, measured energy and held-out evaluation.
+
+\begin{table}[t]
+\centering
+\caption{Closest prior studies compared with this work.}
+\label{tab:compare}
+\small
+\begin{tabular}{@{}l l l l l@{}}
+\toprule
+Study & Energy source & FLOP-matched & Workload & Held-out test \\
+\midrule
+\citet{choi2013roofline} & external instruments & by design & synthetic kernels & no \\
+\citet{lai2018notallops} & board measurement & partly & inference & no \\
+\citet{asperti2022dissecting} & none (time only) & yes & layer evaluation & no \\
+\citet{rodrigues2018finegrained} & on-board monitor & no & inference & held-out networks \\
+\citet{getzner2023accuracy} & RAPL, software meter & no & forward passes & architecture shift \\
+This work & RAPL and NVML, validated & within 2\% & training steps & held-out families \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ======================================================================
+\section{Method}
+\label{sec:method}
+
+\paragraph{Energy and the estimand.} With a cumulative counter $c(t)$ read at the start and end of a window containing $n$ passes and a conversion $u$ to joules, total energy per pass is $E^{\mathrm{tot}}_b(w)=u\,[c(t_1)-c(t_0)]/n$ and time per pass $T_b(w)=(t_1-t_0)/n$. Net energy subtracts the block's idle power, $E_b(w)=E^{\mathrm{tot}}_b(w)-P^{\mathrm{idle}}_bT_b(w)$, and energy per FLOP is $e_b(w)=E_b(w)/F(w)$. The primary estimand is the \emph{dispersion}
+\begin{equation}
+D_J=\frac{\max_{w}\bar e(w)}{\min_{w}\bar e(w)}\ \ge 1,
+\label{eq:dj}
+\end{equation}
+over the five family means, which equals one only if every family costs the same per FLOP.
+
+\paragraph{Workload families.} Each workload is a complete training step: forward pass, loss, backward pass and SGD update (Table~\ref{tab:workloads}). \emph{Dense}: a perceptron with three hidden layers of width 256. \emph{Convolution}: two $3\times3$ convolutions over eight channels on a $16\times16$ map. \emph{Recurrent}: a gated recurrent cell of width 64 unrolled sixteen steps. \emph{Embedding}: summed lookups over a table of two million rows with sparse gradient updates, cycling index sets so that lookups miss the cache. \emph{Elementwise and sparse}: four elementwise state updates and a sparse-dense product. A self-attention layer is measured for comparison and excluded from $D_J$.
+
+\input{../tables/workloads.tex}
+
+\paragraph{FLOP accounting and matching.} A multiply-accumulate counts two FLOPs, a transcendental one, and a gather only its additions. Formulas for every family are in Appendix~\ref{app:flops}. The analytic matrix-product counts agree exactly with PyTorch's dispatch-level counter for the dense, convolutional and recurrent families (Table~\ref{tab:flopcheck}); the embedding and elementwise families contain no product the counter sees, so their counts rest on the convention. A pass repeats a step $k=\mathrm{round}(F^\star/f)$ times; any cell with relative error above 2\% is rejected. At $F^\star=6.15\times10^{9}$ every primary cell lies within 0.39\% of the budget.
+
+\paragraph{Design.} A session validates the sensor, warms up for 120~s, and runs ten randomized complete blocks. Each block opens with a 15~s idle window and three windows of a fixed $1024\times1024$ matrix product (the reference kernel), then runs every condition once in a fresh order: the six families at batch 16, 64 and 128 at $F^\star$, and at batch 64 at $F^\star/4$, which keeps the FLOP coefficient of the energy models identifiable. Windows last at least 3~s. Four threads are pinned to performance cores.
+
+\paragraph{Energy sources.} CPU energy is the RAPL package domain read through the Windows Energy Meter Interface, which reports picowatt-hours, so $u=3.6\times10^{-9}$~J; we confirmed the unit from the documentation and against the driver's power reading. GPU energy integrates NVML board power by the trapezoid rule; the NVML cumulative counter was rejected because its rate implied thousands of watts on a 95~W board. A sensor is used only if its counter never decreases, its idle power is plausible, and a fixed load raises power by at least $\max(1\,\mathrm{W},3\sigma_{\mathrm{idle}})$ (Table~\ref{tab:instrument}, Appendix~\ref{app:methods}). Both ends of every window wait for a counter update, so the boundary error is at most $2\tau/L$, below one percent for the \JLUpdatePeriodMs~ms update period and $L\ge3$~s. Foreign CPU load is recorded for every window.
+
+\paragraph{Energy models.} Six models are compared: $\alpha F$; $\alpha F+\beta B+\delta$; $\gamma T$; $\alpha F+\gamma T$; the full ledger $\alpha F+\beta B+\gamma T+\delta$; and runtime times an assumed power. The first two need only the workload's description. Models are fitted by relative least squares and evaluated by leave-one-family-out prediction.
+
+\paragraph{Hypotheses.} Frozen before measurement (digests in Table~\ref{tab:digests}, Appendix~\ref{app:methods}). \textbf{H1}: across the five families, $D_J\ge3$ with the lower interval bound at least 2 (refuted if $D_J<1.5$ and the upper bound is below 3). \textbf{H2}: FLOPs and bytes predict better than FLOPs alone. \textbf{H3}: adding bytes to FLOPs and time improves prediction. \textbf{H4}: some family pair differs by less than twice the combined measurement uncertainty. \textbf{H5}: the full ledger predicts better than runtime alone. For H2, H3 and H5 a reduction of at least five error points whose interval excludes zero supports the hypothesis. A session receives no decision if the reference kernel's coefficient of variation exceeds 0.10 or the median foreign load exceeds the limit.
+
+\paragraph{Statistics.} Intervals for $D_J$ are 95\% percentile intervals from $10^4$ resamples of whole blocks \citep{efron1979bootstrap}, which keeps the families of a block paired. Because the maximum of noisy means is biased upward and the minimum downward, we also report a bootstrap bias correction and a simulated null in which every family shares one mean (Appendix~\ref{app:stats}). Family pairs are compared with an exact sign-flip test and Holm correction \citep{holm1979simple}.
+
+% ======================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Session validity}
+\label{sec:validity}
+Three sessions ran to completion with measured energy (Table~\ref{tab:sessions}). None met the stability criterion: the reference kernel's coefficient of variation was \SesCpuOneRefCV, \SesCpuTwoRefCV{} and \SesGpuOneRefCV{} in CPU-1, CPU-2 and GPU-1, against a limit of 0.10. Under the frozen rules every session carries the verdict \emph{limited by instrumentation} and no hypothesis is accepted or rejected. On the CPU the reference kernel slowed whenever other processes competed for its cores; raising the process priority in CPU-2 cut the variation by a factor of almost five but not below the limit. On the GPU the reference kernel ran faster in the first window after each idle period, a clock transient the protocol did not anticipate (Figure~\ref{fig:reference}, Appendix~\ref{app:extra}).
+
+\input{../tables/sessions.tex}
+
+\subsection{Dispersion of energy per FLOP}
+\label{sec:dispersion}
+In the primary session, CPU-2, mean net energy per FLOP ranged from \SesCpuTwoEMin~nJ for the dense family to \SesCpuTwoEMax~nJ for the embedding family (Figure~\ref{fig:energy}, Table~\ref{tab:families}). The dispersion was $D_J=\SesCpuTwoD$ with interval \SesCpuTwoDLow{} to \SesCpuTwoDHigh, a bias-corrected value of \JLDCorrected, and a simulated-null median of \SesCpuTwoDNull. The independent session CPU-1 gave \SesCpuOneD{} (\SesCpuOneDLow{} to \SesCpuOneDHigh). Removing any single family left a dispersion of at least \JLLooMin, so the result does not rest on one family. Across batch sizes the dispersion was \JLDBatchSmall{} at batch 16 and \JLDBatchLarge{} at batch 128. On the GPU board, $D_J=\SesGpuOneD$ (\SesGpuOneDLow{} to \SesGpuOneDHigh), with the same ordering of the most and least costly families.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{../figures/energy-per-flop.png}
+\caption{Net energy per FLOP by workload family at equal FLOP counts, primary configuration, with 95\% block-bootstrap intervals. CPU package energy (CPU-2) and GPU board energy (GPU-1) have different boundaries and are not comparable in level.}
+\label{fig:energy}
+\end{figure}
+
+\input{../tables/families.tex}
+
+\subsection{Power, throughput and runtime}
+CPU package power was nearly constant across families, between \SesCpuTwoPowerMin{} and \SesCpuTwoPowerMax~W, while throughput differed by more than an order of magnitude (Figure~\ref{fig:power}). Energy per FLOP on the CPU therefore tracks time per FLOP; the wall-time dispersion was \SesCpuTwoTimeD. On the GPU, board power varied far more, from \SesGpuOnePowerMin{} to \SesGpuOnePowerMax~W, and the dispersion was smaller. This agrees with \citet{lai2018notallops}, who found nearly constant power across operator types on a microcontroller.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/power-throughput.png}
+\caption{Mean power during measurement windows (left) and achieved throughput (right) per family. CPU package power is almost flat across families; throughput spans more than an order of magnitude.}
+\label{fig:power}
+\end{figure}
+
+\subsection{Energy models on held-out families}
+\label{sec:ledger}
+In the primary session the FLOP-only model erred by \SesCpuTwoMapeFlop\% on held-out families, runtime alone by \SesCpuTwoMapeTime\%, and the full four-term ledger by \SesCpuTwoMapeFull\% (Table~\ref{tab:ledger}). Adding estimated bytes to FLOPs and runtime changed the error by \JLHThreeDiff{} points (interval \JLHThreeLow{} to \JLHThreeHigh), and the pre-run model with bytes erred by \SesCpuTwoMapePreExec\%, more than FLOPs alone. On the GPU the errors were \SesGpuOneMapeFlop\% for FLOPs and \SesGpuOneMapeTime\% for runtime. Figure~\ref{fig:ledger} shows FLOP-only predictions collapsing to nearly a constant while measured energy spans two orders of magnitude.
+
+\input{../tables/ledger.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.66\textwidth]{../figures/ledger-holdout.png}
+\caption{Held-out predictions against measured net energy in the primary session. Each point is one condition predicted by a model fitted without its family.}
+\label{fig:ledger}
+\end{figure}
+
+% ======================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Why energy per FLOP varies.} At the package boundary the processor drew nearly the same power whatever it computed; mean power varied by less than ten percent across families. Energy is then an almost fixed power times a duration, and duration is what differs at equal FLOPs. The families that cost the most per FLOP have the least arithmetic per byte and the most irregular memory access: the embedding lookup touches rows spread over a table far larger than the last-level cache, and the elementwise and sparse family streams data with little reuse. Their FLOP counts describe a small part of the work the processor does. On the GPU board power varies more between families, so a family that keeps the device busy pays in power as well as time, and the spread in energy per FLOP is smaller.
+
+\paragraph{What this means for reporting.} A FLOP count, or any model built only from quantities known before a run, mispredicted held-out families by tens of percent; one measurement of runtime brought the error to about \SesCpuTwoMapeTime\% on the CPU. On hardware like this, a reported energy figure is credible only if it is measured, or derived from runtime measured on the same machine. The ledger's coefficients should not be read as physical constants: the FLOP coefficient's interval includes zero and the runtime term carries the weight (Table~\ref{tab:coefficients}, Appendix~\ref{app:extra}).
+
+\paragraph{Why there is no verdict, and what would give one.} The two CPU sessions agree closely on $D_J$, but each failed the stability rule because the operating system could not reserve the experiment's cores. A confirmatory session needs a machine whose cores can be reserved, ideally running nothing else; an external power meter to settle absolute accuracy and capture memory energy; and, on a GPU, a settling period after each idle window. We kept the rule rather than relax it after seeing the data.
+
+\paragraph{Limitations.} The embedding and elementwise FLOP counts follow a convention, and a different convention would change $D_J$. Package energy omits main memory, which the memory-intensive families stress most. Block randomization protects against slow drift but not fast changes in background load, which we measured but did not remove. The results come from one laptop, one operating system and small synthetic training steps, and there has been no independent replication. Three dated amendments, each made before the session it governs, raised the foreign-load limit and the process priority; an analysis defect found after the first session was corrected and covered by a test without changing any outcome (Appendix~\ref{app:deviations}).
+
+% ======================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Five training-step families matched to the same FLOP count differed in measured CPU package energy per FLOP by about two orders of magnitude, in two independent sessions, and by a factor of about twenty-six on a GPU board. On the CPU the processor drew nearly constant power, so energy followed runtime, and runtime predicted held-out energy far better than FLOPs or shape-derived memory traffic. No session met its preregistered stability rule, so the result is a replicated measurement rather than a confirmatory verdict. FLOP counts should not be reported as a proxy for the energy of training workloads on hardware like this; measured energy, or energy derived from measured runtime, should.
+
+\subsubsection*{Broader impact statement}
+The study measures small training steps on one laptop. Its main risk is over-generalisation in either direction: treating FLOPs as worthless for all hardware, or treating these specific factors as constants. We state the boundary and the validity status of every number. The work has no foreseeable dual use.
+
+\subsubsection*{Reproducibility statement}
+The instrument and its tests, the frozen preregistrations and amendments with their digests, the configurations, every raw measurement window, and the scripts that regenerate every number, table and figure are provided as supplementary material\ifdefined\PREPRINT{} and at \url{https://github.com/dspraneeth07/energy-per-flop-dispersion}\fi. The analysis refuses to run if the raw data's digest differs from the one recorded at run time; for the primary session it is \hash{\RawHashCpuTwo}.
+
+\ifdefined\PREPRINT
+\subsubsection*{Acknowledgments}
+This research received no external funding. The author declares no competing interests.
+\fi
+
+\subsubsection*{Use of AI tools}
+The author wrote the experiment code, designed the study, wrote the preregistration and made all analysis decisions. AI-based assistants were used to edit the manuscript and to help write the scripts that turn the saved results into the paper's tables and figures. The author checked all results against the raw run files and takes full responsibility for the content. Every reported number was produced by code executed on physical hardware.
+
+\bibliography{../references}
+\bibliographystyle{tmlr}
+
+% ======================================================================
+\appendix
+\section{Derivations}
+\label{app:proofs}
+
+\paragraph{Bias of the dispersion estimator.} Write $\bar e(w)=\mu_w+\eta_w$ with $\mathbb{E}[\eta_w]=0$. Because the maximum is convex and the minimum concave, Jensen's inequality gives $\mathbb{E}[\max_w\bar e(w)]\ge\max_w\mu_w$ and $\mathbb{E}[\min_w\bar e(w)]\le\min_w\mu_w$, so the plug-in ratio overstates the dispersion and exceeds one even when all $\mu_w$ are equal. The bootstrap bias estimate is $\hat b=\overline{D_J^{(r)}}-D_J$ and the corrected value $D_J-\hat b$. The null draws $\tilde e_w=1+s_wz_w$ with $z_w\sim\mathcal N(0,1)$ and $s_w$ the relative standard error of family $w$.
+
+\paragraph{Window boundary error.} If the counter refreshes every $\tau$ seconds and both ends of a window wait for a refresh, at most $\tau$ seconds of energy are misattributed at each end, so $|\delta E|/E\le2\tau/L$ for a window of length $L$ at roughly constant power.
+
+\paragraph{Relative least squares.} Dividing each row by $y_i$ gives $\hat\theta=\arg\min_\theta\|\tilde X\theta-\mathbf 1\|^2$ with $\tilde X_{ij}=x_{ij}/y_i$, solved through $\tilde X^\top\tilde X\hat\theta=\tilde X^\top\mathbf 1$ after scaling columns to unit maximum.
+
+\paragraph{Exact sign-flip test.} For paired log ratios $d_1,\dots,d_B$ symmetric about zero under the null, every sign pattern is equally likely, and $p=2^{-B}\sum_\sigma\mathbb 1[|\overline{\sigma d}|\ge|\bar d|]$ by enumeration.
+
+\section{FLOP accounting by family}
+\label{app:flops}
+Notation: batch $n$; classes $C$; $\mathrm{CE}=6nC$ for the loss and its gradient. For a linear layer with input width $i$ and output width $o$ trained by SGD, $F_{\mathrm{lin}}=2nio\,(2+\mathbb 1[\text{not first layer}])+2no+2(io+o)$.
+\textbf{Dense} (input $d$, hidden $h$, $\ell$ layers): $F_{\mathrm{lin}}(n,d,h)+(\ell-1)F_{\mathrm{lin}}(n,h,h)+F_{\mathrm{lin}}(n,h,C)+2nh\ell+\mathrm{CE}$.
+\textbf{Convolution} ($c$ channels, $k\times k$ kernel, $p$ pixels, $\ell$ layers, $m=2nc^2k^2p$): $2m+3m(\ell-1)+\ell(4ncp+2\pi_c)+2ncp+F_{\mathrm{lin}}(n,c,C)+\mathrm{CE}$ with $\pi_c=c^2k^2+c$.
+\textbf{Recurrent} (input $d$, hidden $h$, $S$ steps): $S(12ndh+18nh^2)-6nh^2+42Snh+2\pi_g+F_{\mathrm{lin}}(n,h,C)+\mathrm{CE}$ with $\pi_g=3h(d+h)+6h$; the subtracted term removes the input gradient of the zero initial state.
+\textbf{Embedding} (bag length $\lambda$, width $D$): $4n\lambda D+F_{\mathrm{lin}}(n,D,C)+\mathrm{CE}$.
+\textbf{Elementwise and sparse} (state $N$, $U$ updates, $R$ rows with $z$ non-zeros against $q$ columns): $5UN+2Rzq$.
+
+\input{../tables/flopcheck.tex}
+
+\section{Methods in detail}
+\label{app:methods}
+
+\begin{table}[h]
+\centering
+\caption{Preregistration digests (SHA-256 of frozen text and configuration).}
+\label{tab:digests}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+Protocol state & Digest \\
+\midrule
+CPU, as frozen & \hash{\PreregCpuOriginal} \\
+CPU, amendment 1 & \hash{\PreregCpuAmendOne} \\
+CPU, amendment 2 & \hash{\PreregCpuCurrent} \\
+GPU, as frozen & \hash{\PreregGpuOriginal} \\
+GPU, amendment 1 & \hash{\PreregGpuCurrent} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{../tables/instrument.tex}
+\input{../tables/uncertaintyall.tex}
+
+\paragraph{Uncertainty budget.} Random terms (reference-kernel and run-to-run variation) are combined in quadrature; systematic terms (sensor resolution, window boundary, timing resolution and idle drift) are bounded by their linear sum. Sensor absolute accuracy, thermal effects and contention are reported as unresolved and carry no number, because without an external meter or per-process energy attribution no defensible estimate exists.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../figures/architecture.png}
+\caption{Architecture of the instrument. A frozen protocol gates the run; sensors are validated before use; ten randomized blocks produce raw windows whose hash is recorded; every number derives from those windows.}
+\end{figure}
+
+\section{Statistics}
+\label{app:stats}
+Pairwise family comparisons use the per-block log ratio of energy per FLOP, an exact sign-flip test and Holm adjustment over the ten pairs; the paired effect size is $d_z=\bar d/s_d$ with the small-sample correction $1-3/(4(B-1)-1)$. One analysis, removing blocks whose reference windows exceeded the foreign-load limit, was added after results were seen; it is labelled exploratory and never used for a decision.
+
+\section{Deviations from protocol}
+\label{app:deviations}
+\begin{enumerate}
+\item The foreign-load limit of 1.5 cores was raised to 10 cores by a dated amendment before any data existed, because the editor running the session and operating-system activity alone exceeded it.
+\item Process priority was raised after the first CPU session, by a second amendment.
+\item After the first CPU session an analysis defect was found that divided per-call energy by the call count a second time and inflated the reference-kernel variation. It was corrected and covered by a regression test, and the uncorrected output is kept. No outcome changed.
+\item An exploratory analysis excluding over-limit blocks was added after results were seen and is labelled as such.
+\item A first attempt to run on a cloud notebook service failed at hardware detection; that service exposes no CPU energy sensor, so a CPU run there reports energy as not measured.
+\end{enumerate}
+
+\section{Additional results}
+\label{app:extra}
+
+\input{../tables/quantities.tex}
+\input{../tables/hypotheses.tex}
+\input{../tables/coefficients.tex}
+\input{../tables/pairs-cpu2.tex}
+\input{../tables/ablations.tex}
+\input{../tables/sampling.tex}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{../figures/reference-stability.png}
+\caption{Time per call of the fixed reference kernel in every window, normalised to each session's median; band $\pm10\%$. CPU-1 degrades when foreign load rises; GPU-1 alternates between a fast first window after idle and slower later windows.}
+\label{fig:reference}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/dispersion-sessions.png}
+\caption{Dispersion $D_J$ in each session with its 95\% interval. The dashed line marks the preregistered threshold of H1; grey ticks mark the median of the simulated null.}
+\end{figure}
+
+\section{Configurations and amendments}
+\label{app:config}
+\input{../appendix_config.tex}
+\input{../appendix_amendments.tex}
+
+\end{document}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="t1">
+<title id="t1">JouleLedger</title>
+<style>
+  .flow{stroke-dasharray:3 4;animation:flow 2.4s linear infinite}
+  .float{animation:float 5s ease-in-out infinite}
+  .float2{animation:float 5s ease-in-out -2.5s infinite}
+  .pulse{transform-box:fill-box;transform-origin:50% 100%;animation:pulse 1.6s ease-in-out infinite}
+  .blink{animation:blink 2.8s ease-in-out infinite}
+  @keyframes flow{to{stroke-dashoffset:-14}}
+  @keyframes float{50%{transform:translateY(-1.6px)}}
+  @keyframes pulse{50%{transform:scaleY(.55)}}
+  @keyframes blink{50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+  <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c2068"/><stop offset=".55" stop-color="#121543"/><stop offset="1" stop-color="#090b26"/></linearGradient>
+  <radialGradient id="glow1" cx=".85" cy=".1" r=".75"><stop offset="0" stop-color="#5b63ff" stop-opacity=".45"/><stop offset="1" stop-color="#5b63ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="bulb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8559b"/><stop offset="1" stop-color="#f2c46d"/></linearGradient>
+  <filter id="soft1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22" fill="url(#bg1)" stroke="#ffffff" stroke-opacity=".14" stroke-width="1.5"/>
+<rect x=".75" y=".75" width="94.5" height="94.5" rx="22" fill="url(#glow1)"/>
+<rect class="float" x="16" y="16" width="40" height="30" rx="6" fill="#5c5fd6" fill-opacity="0.28" stroke="#9095f5" stroke-opacity=".55" stroke-width="1.2"/><rect class="float2" x="24" y="22" width="40" height="30" rx="6" fill="#5c5fd6" fill-opacity="0.28" stroke="#9095f5" stroke-opacity=".55" stroke-width="1.2"/><rect class="" x="32" y="28" width="40" height="30" rx="6" fill="#5c5fd6" fill-opacity="0.28" stroke="#9095f5" stroke-opacity=".55" stroke-width="1.2"/><rect x="20" y="20" width="16" height="11" rx="3" fill="none" stroke="#ffffff" stroke-width="1.8"/><rect class="pulse" style="animation-delay:0.00s" x="22.0" y="69" width="3.2" height="5" rx="1.6" fill="#6aa8ff"/><rect class="pulse" style="animation-delay:-0.13s" x="28.2" y="65" width="3.2" height="9" rx="1.6" fill="#6aa8ff"/><rect class="pulse" style="animation-delay:-0.26s" x="34.4" y="70" width="3.2" height="4" rx="1.6" fill="#6aa8ff"/><rect class="pulse" style="animation-delay:-0.39s" x="40.6" y="62" width="3.2" height="12" rx="1.6" fill="#6aa8ff"/><rect class="pulse" style="animation-delay:-0.52s" x="46.8" y="67" width="3.2" height="7" rx="1.6" fill="#6aa8ff"/><rect class="pulse" style="animation-delay:-0.65s" x="53.0" y="64" width="3.2" height="10" rx="1.6" fill="#6aa8ff"/><rect class="pulse" style="animation-delay:-0.78s" x="59.2" y="69" width="3.2" height="5" rx="1.6" fill="#6aa8ff"/><rect class="pulse" style="animation-delay:-0.91s" x="65.4" y="61" width="3.2" height="13" rx="1.6" fill="#6aa8ff"/><rect class="pulse" style="animation-delay:-1.04s" x="71.6" y="68" width="3.2" height="6" rx="1.6" fill="#6aa8ff"/><rect class="pulse" style="animation-delay:-1.17s" x="77.8" y="65" width="3.2" height="9" rx="1.6" fill="#6aa8ff"/>
+</svg>

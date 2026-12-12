@@ -82,7 +82,10 @@ is the confirmatory one, and the stability rule is never relaxed.
 The full protocol is [`prereg/Atlas-E2AGI-I-GAI-001-JouleLedger-Preregistration-v1.0.pdf`](prereg/Atlas-E2AGI-I-GAI-001-JouleLedger-Preregistration-v1.0.pdf).
 The replication code (gate wrapper, replication analysis, simulator, dry run and tests) is in `replication/`.
 
-**OSF registration:** in progress. The registration link and DOI will be listed here once OSF approves it, before any replication session runs.
+**OSF registration:** [osf.io/gx3zn](https://osf.io/gx3zn/), DOI [10.17605/OSF.IO/GX3ZN](https://doi.org/10.17605/OSF.IO/GX3ZN), registered 2026-12-12 before any replication session. Details and the protocol's SHA-256 are in [`prereg/OSF.md`](prereg/OSF.md).
+
+**Timeline:** study conducted 8 November 2026 · code published 12 December 2026 · replication preregistered on OSF 12 December 2026
+
 
 Every command runs from the repository root:
 

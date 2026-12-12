@@ -81,6 +81,6 @@ record:
     commit: cf505eb9d867834f355d883b7b813982936823fc
   primary_session: results/cpu-session-2
   program:
-    name: the research programme
-    title: Thermodynamic Accounting of General Intelligence
-    repository: dspraneeth07/the research programme
+    name: E2AGI
+    title: Energy-Efficient Artificial General Intelligence
+    repository: dspraneeth07/Energy-Per-FLOP-Dispersion

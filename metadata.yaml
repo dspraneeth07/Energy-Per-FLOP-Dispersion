@@ -1,7 +1,7 @@
 id: GAI-001
 title: "Energy per FLOP Is Not Constant: Measured Dispersion Across FLOP-Matched Training Workloads"
 authors: Dhadi Sai Praneeth Reddy
-repository: https://github.com/dspraneeth07/energy-per-flop-dispersion
+repository: https://github.com/dspraneeth07/Energy-Per-FLOP-Dispersion
 preregistration:
   sha256: 62e6d47662bec2dcfb41d21caf9b381a9111bfc1891c7f2720a710cfddf05927
   frozen_at: '2026-11-07'
@@ -38,7 +38,7 @@ record:
   release:
     tag: null
     doi: null
-  colab: https://github.com/dspraneeth07/energy-per-flop-dispersion
+  colab: https://github.com/dspraneeth07/Energy-Per-FLOP-Dispersion
   license:
     code: Apache-2.0
     documents: CC-BY-4.0

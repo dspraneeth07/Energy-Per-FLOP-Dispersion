@@ -1,0 +1,953 @@
+{
+  "study": "GAI-001 JouleLedger replication",
+  "kind": "dry run on simulated data; no measurement",
+  "software": {
+    "python": "3.14.6",
+    "numpy": "2.5.1",
+    "torch": "2.14.0+cu130"
+  },
+  "scenarios": [
+    {
+      "scenario": "supported_after_stability_refusal",
+      "description": "Attempt 1 refused by the stability gate (reference CV about 0.25); attempt 2 valid with planted D_J = 10.",
+      "attempts_simulated": 2,
+      "checks": {
+        "status": {
+          "expected": "DECIDED",
+          "obtained": "DECIDED",
+          "result": "PASS"
+        },
+        "selected_attempt": {
+          "expected": 2,
+          "obtained": 2,
+          "result": "PASS"
+        },
+        "next_attempt_allowed": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "protocol_violation_reported": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "label H1": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H2": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H3": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H4": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H5": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        }
+      },
+      "not_scored": {},
+      "attempt_validity": [
+        {
+          "attempt": 1,
+          "valid": false,
+          "problems": [
+            "validity gate: reference-kernel CV 0.280683024387055 exceeds 0.1"
+          ]
+        },
+        {
+          "attempt": 2,
+          "valid": true,
+          "problems": []
+        }
+      ],
+      "observed": {
+        "D_J": [
+          10.0,
+          9.889886,
+          10.112067
+        ],
+        "H2": {
+          "difference": 35.961363,
+          "adjusted_interval": [
+            7.606641,
+            74.865618
+          ],
+          "matches_package_95": true
+        },
+        "H3": {
+          "difference": 36.497302,
+          "adjusted_interval": [
+            7.99345,
+            76.116951
+          ],
+          "matches_package_95": true
+        },
+        "H5": {
+          "difference": 42.969183,
+          "adjusted_interval": [
+            17.962536,
+            74.491271
+          ],
+          "matches_package_95": true
+        },
+        "H4": {
+          "u": 0.070848,
+          "pairs_within": 3
+        },
+        "session_reference_cv": 0.034413,
+        "flop_matching_problems": 0
+      },
+      "result": "PASS"
+    },
+    {
+      "scenario": "equivalent",
+      "description": "Valid; equal energy per FLOP (planted D_J = 1), block noise +-2%.",
+      "attempts_simulated": 1,
+      "checks": {
+        "status": {
+          "expected": "DECIDED",
+          "obtained": "DECIDED",
+          "result": "PASS"
+        },
+        "selected_attempt": {
+          "expected": 1,
+          "obtained": 1,
+          "result": "PASS"
+        },
+        "next_attempt_allowed": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "protocol_violation_reported": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "label H1": {
+          "expected": "EQUIVALENT WITHIN BOUNDS",
+          "obtained": "EQUIVALENT WITHIN BOUNDS",
+          "result": "PASS"
+        },
+        "label H2": {
+          "expected": "EQUIVALENT WITHIN BOUNDS",
+          "obtained": "EQUIVALENT WITHIN BOUNDS",
+          "result": "PASS"
+        },
+        "label H3": {
+          "expected": "EQUIVALENT WITHIN BOUNDS",
+          "obtained": "EQUIVALENT WITHIN BOUNDS",
+          "result": "PASS"
+        },
+        "label H4": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H5": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        }
+      },
+      "not_scored": {},
+      "attempt_validity": [
+        {
+          "attempt": 1,
+          "valid": true,
+          "problems": []
+        }
+      ],
+      "observed": {
+        "D_J": [
+          1.0,
+          1.001297,
+          1.00868
+        ],
+        "H2": {
+          "difference": -0.0,
+          "adjusted_interval": [
+            -0.0,
+            0.0
+          ],
+          "matches_package_95": true
+        },
+        "H3": {
+          "difference": 0.0,
+          "adjusted_interval": [
+            -0.0,
+            0.0
+          ],
+          "matches_package_95": true
+        },
+        "H5": {
+          "difference": 42.969183,
+          "adjusted_interval": [
+            17.962536,
+            74.491271
+          ],
+          "matches_package_95": true
+        },
+        "H4": {
+          "u": 0.038524,
+          "pairs_within": 10
+        },
+        "session_reference_cv": 0.024437,
+        "flop_matching_problems": 0
+      },
+      "result": "PASS"
+    },
+    {
+      "scenario": "refuted",
+      "description": "Valid; planted D_J = 1.3 with block noise +-60%, so the 95% upper bound lies between 1.5 and 3.",
+      "attempts_simulated": 1,
+      "checks": {
+        "status": {
+          "expected": "DECIDED",
+          "obtained": "DECIDED",
+          "result": "PASS"
+        },
+        "selected_attempt": {
+          "expected": 1,
+          "obtained": 1,
+          "result": "PASS"
+        },
+        "next_attempt_allowed": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "protocol_violation_reported": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "label H1": {
+          "expected": "REFUTED",
+          "obtained": "REFUTED",
+          "result": "PASS"
+        },
+        "label H2": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H3": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H4": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H5": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        }
+      },
+      "not_scored": {},
+      "attempt_validity": [
+        {
+          "attempt": 1,
+          "valid": true,
+          "problems": []
+        }
+      ],
+      "observed": {
+        "D_J": [
+          1.3,
+          1.229288,
+          1.62856
+        ],
+        "H2": {
+          "difference": 11.171727,
+          "adjusted_interval": [
+            7.682623,
+            16.676145
+          ],
+          "matches_package_95": true
+        },
+        "H3": {
+          "difference": 13.2362,
+          "adjusted_interval": [
+            3.691223,
+            26.165022
+          ],
+          "matches_package_95": true
+        },
+        "H5": {
+          "difference": 42.969183,
+          "adjusted_interval": [
+            17.962536,
+            74.491271
+          ],
+          "matches_package_95": true
+        },
+        "H4": {
+          "u": 0.669149,
+          "pairs_within": 10
+        },
+        "session_reference_cv": 0.023174,
+        "flop_matching_problems": 0
+      },
+      "result": "PASS"
+    },
+    {
+      "scenario": "inconclusive",
+      "description": "Valid; planted D_J = 2.2 (between the SESOI 1.5 and the claim 3).",
+      "attempts_simulated": 1,
+      "checks": {
+        "status": {
+          "expected": "DECIDED",
+          "obtained": "DECIDED",
+          "result": "PASS"
+        },
+        "selected_attempt": {
+          "expected": 1,
+          "obtained": 1,
+          "result": "PASS"
+        },
+        "next_attempt_allowed": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "protocol_violation_reported": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "label H1": {
+          "expected": "INCONCLUSIVE",
+          "obtained": "INCONCLUSIVE",
+          "result": "PASS"
+        },
+        "label H2": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H3": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H4": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H5": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        }
+      },
+      "not_scored": {},
+      "attempt_validity": [
+        {
+          "attempt": 1,
+          "valid": true,
+          "problems": []
+        }
+      ],
+      "observed": {
+        "D_J": [
+          2.2,
+          2.19284,
+          2.206995
+        ],
+        "H2": {
+          "difference": 25.568028,
+          "adjusted_interval": [
+            14.01319,
+            42.921725
+          ],
+          "matches_package_95": true
+        },
+        "H3": {
+          "difference": 12.886049,
+          "adjusted_interval": [
+            2.273089,
+            29.65088
+          ],
+          "matches_package_95": true
+        },
+        "H5": {
+          "difference": 42.969183,
+          "adjusted_interval": [
+            17.962536,
+            74.491271
+          ],
+          "matches_package_95": true
+        },
+        "H4": {
+          "u": 0.040385,
+          "pairs_within": 3
+        },
+        "session_reference_cv": 0.026289,
+        "flop_matching_problems": 0
+      },
+      "result": "PASS"
+    },
+    {
+      "scenario": "separated_families",
+      "description": "Valid; family factors 1.5 apart (planted D_J = 5.0625), equal net power.",
+      "attempts_simulated": 1,
+      "checks": {
+        "status": {
+          "expected": "DECIDED",
+          "obtained": "DECIDED",
+          "result": "PASS"
+        },
+        "selected_attempt": {
+          "expected": 1,
+          "obtained": 1,
+          "result": "PASS"
+        },
+        "next_attempt_allowed": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "protocol_violation_reported": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "label H1": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H3": {
+          "expected": "EQUIVALENT WITHIN BOUNDS",
+          "obtained": "EQUIVALENT WITHIN BOUNDS",
+          "result": "PASS"
+        },
+        "label H4": {
+          "expected": "REFUTED",
+          "obtained": "REFUTED",
+          "result": "PASS"
+        },
+        "label H5": {
+          "expected": "EQUIVALENT WITHIN BOUNDS",
+          "obtained": "EQUIVALENT WITHIN BOUNDS",
+          "result": "PASS"
+        }
+      },
+      "not_scored": {
+        "H2": "INCONCLUSIVE"
+      },
+      "attempt_validity": [
+        {
+          "attempt": 1,
+          "valid": true,
+          "problems": []
+        }
+      ],
+      "observed": {
+        "D_J": [
+          5.0625,
+          5.040582,
+          5.085071
+        ],
+        "H2": {
+          "difference": 5.945742,
+          "adjusted_interval": [
+            -10.697456,
+            22.881699
+          ],
+          "matches_package_95": true
+        },
+        "H3": {
+          "difference": -0.0,
+          "adjusted_interval": [
+            -0.0,
+            0.0
+          ],
+          "matches_package_95": true
+        },
+        "H5": {
+          "difference": -0.0,
+          "adjusted_interval": [
+            -0.0,
+            0.0
+          ],
+          "matches_package_95": true
+        },
+        "H4": {
+          "u": 0.042319,
+          "pairs_within": 0
+        },
+        "session_reference_cv": 0.029463,
+        "flop_matching_problems": 0
+      },
+      "result": "PASS"
+    },
+    {
+      "scenario": "not_identifiable",
+      "description": "Valid session, but W2 has negative mean net energy at batch 64, so D_J is undefined.",
+      "attempts_simulated": 1,
+      "checks": {
+        "status": {
+          "expected": "DECIDED",
+          "obtained": "DECIDED",
+          "result": "PASS"
+        },
+        "selected_attempt": {
+          "expected": 1,
+          "obtained": 1,
+          "result": "PASS"
+        },
+        "next_attempt_allowed": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "protocol_violation_reported": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "label H1": {
+          "expected": "NOT IDENTIFIABLE",
+          "obtained": "NOT IDENTIFIABLE",
+          "result": "PASS"
+        },
+        "label H2": {
+          "expected": "NOT IDENTIFIABLE",
+          "obtained": "NOT IDENTIFIABLE",
+          "result": "PASS"
+        },
+        "label H3": {
+          "expected": "NOT IDENTIFIABLE",
+          "obtained": "NOT IDENTIFIABLE",
+          "result": "PASS"
+        },
+        "label H4": {
+          "expected": "NOT IDENTIFIABLE",
+          "obtained": "NOT IDENTIFIABLE",
+          "result": "PASS"
+        },
+        "label H5": {
+          "expected": "NOT IDENTIFIABLE",
+          "obtained": "NOT IDENTIFIABLE",
+          "result": "PASS"
+        }
+      },
+      "not_scored": {},
+      "attempt_validity": [
+        {
+          "attempt": 1,
+          "valid": true,
+          "problems": []
+        }
+      ],
+      "observed": {
+        "D_J": null,
+        "H2": null,
+        "H3": null,
+        "H5": null,
+        "H4": {
+          "u": 0.037881,
+          "pairs_within": 0
+        },
+        "session_reference_cv": 0.023355,
+        "flop_matching_problems": 0
+      },
+      "result": "PASS"
+    },
+    {
+      "scenario": "flop_mismatch",
+      "description": "Valid; planted D_J = 10, but W3 rows at batch 64 carry a 5% FLOP-match error (limit 2%).",
+      "attempts_simulated": 1,
+      "checks": {
+        "status": {
+          "expected": "DECIDED",
+          "obtained": "DECIDED",
+          "result": "PASS"
+        },
+        "selected_attempt": {
+          "expected": 1,
+          "obtained": 1,
+          "result": "PASS"
+        },
+        "next_attempt_allowed": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "protocol_violation_reported": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "label H1": {
+          "expected": "NOT IDENTIFIABLE",
+          "obtained": "NOT IDENTIFIABLE",
+          "result": "PASS"
+        },
+        "label H2": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H3": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H4": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H5": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        }
+      },
+      "not_scored": {},
+      "attempt_validity": [
+        {
+          "attempt": 1,
+          "valid": true,
+          "problems": []
+        }
+      ],
+      "observed": {
+        "D_J": [
+          10.0,
+          9.86628,
+          10.127845
+        ],
+        "H2": {
+          "difference": 35.961363,
+          "adjusted_interval": [
+            7.606641,
+            74.865618
+          ],
+          "matches_package_95": true
+        },
+        "H3": {
+          "difference": 36.497302,
+          "adjusted_interval": [
+            7.99345,
+            76.116951
+          ],
+          "matches_package_95": true
+        },
+        "H5": {
+          "difference": 42.969183,
+          "adjusted_interval": [
+            17.962536,
+            74.491271
+          ],
+          "matches_package_95": true
+        },
+        "H4": {
+          "u": 0.063596,
+          "pairs_within": 3
+        },
+        "session_reference_cv": 0.025299,
+        "flop_matching_problems": 10
+      },
+      "result": "PASS"
+    },
+    {
+      "scenario": "all_three_refused",
+      "description": "Attempt 1 gate timeout; attempt 2 sensor refused; attempt 3 median foreign load 12 cores.",
+      "attempts_simulated": 3,
+      "checks": {
+        "status": {
+          "expected": "ALL_ATTEMPTS_REFUSED",
+          "obtained": "ALL_ATTEMPTS_REFUSED",
+          "result": "PASS"
+        },
+        "selected_attempt": {
+          "expected": null,
+          "obtained": null,
+          "result": "PASS"
+        },
+        "next_attempt_allowed": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "protocol_violation_reported": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "label H1": {
+          "expected": "INVALID EXPERIMENT",
+          "obtained": "INVALID EXPERIMENT",
+          "result": "PASS"
+        },
+        "label H2": {
+          "expected": "INVALID EXPERIMENT",
+          "obtained": "INVALID EXPERIMENT",
+          "result": "PASS"
+        },
+        "label H3": {
+          "expected": "INVALID EXPERIMENT",
+          "obtained": "INVALID EXPERIMENT",
+          "result": "PASS"
+        },
+        "label H4": {
+          "expected": "INVALID EXPERIMENT",
+          "obtained": "INVALID EXPERIMENT",
+          "result": "PASS"
+        },
+        "label H5": {
+          "expected": "INVALID EXPERIMENT",
+          "obtained": "INVALID EXPERIMENT",
+          "result": "PASS"
+        }
+      },
+      "not_scored": {},
+      "attempt_validity": [
+        {
+          "attempt": 1,
+          "valid": false,
+          "problems": [
+            "quiet gate not passed: the machine did not become quiet within 43200 s (simulated)",
+            "package exit code None",
+            "no metrics.json"
+          ]
+        },
+        {
+          "attempt": 2,
+          "valid": false,
+          "problems": [
+            "validity gate: no physical energy source is accessible"
+          ]
+        },
+        {
+          "attempt": 3,
+          "valid": false,
+          "problems": [
+            "validity gate: median foreign load 12.04 cores exceeds 10.0"
+          ]
+        }
+      ],
+      "observed": {},
+      "result": "PASS"
+    },
+    {
+      "scenario": "awaiting_second_attempt",
+      "description": "Attempt 1 refused at launch by the package (exit code 1); no verdict yet.",
+      "attempts_simulated": 1,
+      "checks": {
+        "status": {
+          "expected": "AWAITING_NEXT_ATTEMPT",
+          "obtained": "AWAITING_NEXT_ATTEMPT",
+          "result": "PASS"
+        },
+        "selected_attempt": {
+          "expected": null,
+          "obtained": null,
+          "result": "PASS"
+        },
+        "next_attempt_allowed": {
+          "expected": true,
+          "obtained": true,
+          "result": "PASS"
+        },
+        "protocol_violation_reported": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "label H1": {
+          "expected": null,
+          "obtained": null,
+          "result": "PASS"
+        },
+        "label H2": {
+          "expected": null,
+          "obtained": null,
+          "result": "PASS"
+        },
+        "label H3": {
+          "expected": null,
+          "obtained": null,
+          "result": "PASS"
+        },
+        "label H4": {
+          "expected": null,
+          "obtained": null,
+          "result": "PASS"
+        },
+        "label H5": {
+          "expected": null,
+          "obtained": null,
+          "result": "PASS"
+        }
+      },
+      "not_scored": {},
+      "attempt_validity": [
+        {
+          "attempt": 1,
+          "valid": false,
+          "problems": [
+            "package exit code 1",
+            "no metrics.json"
+          ]
+        }
+      ],
+      "observed": {},
+      "result": "PASS"
+    },
+    {
+      "scenario": "attempt_after_valid",
+      "description": "Attempt 1 valid (planted D_J = 10); attempt 2 run anyway: a protocol violation, ignored.",
+      "attempts_simulated": 2,
+      "checks": {
+        "status": {
+          "expected": "DECIDED",
+          "obtained": "DECIDED",
+          "result": "PASS"
+        },
+        "selected_attempt": {
+          "expected": 1,
+          "obtained": 1,
+          "result": "PASS"
+        },
+        "next_attempt_allowed": {
+          "expected": false,
+          "obtained": false,
+          "result": "PASS"
+        },
+        "protocol_violation_reported": {
+          "expected": true,
+          "obtained": true,
+          "result": "PASS"
+        },
+        "label H1": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H2": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H3": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H4": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        },
+        "label H5": {
+          "expected": "SUPPORTED",
+          "obtained": "SUPPORTED",
+          "result": "PASS"
+        }
+      },
+      "not_scored": {},
+      "attempt_validity": [
+        {
+          "attempt": 1,
+          "valid": true,
+          "problems": []
+        },
+        {
+          "attempt": 2,
+          "valid": true,
+          "problems": []
+        }
+      ],
+      "observed": {
+        "D_J": [
+          10.0,
+          9.939938,
+          10.060361
+        ],
+        "H2": {
+          "difference": 35.961363,
+          "adjusted_interval": [
+            7.606641,
+            74.865618
+          ],
+          "matches_package_95": true
+        },
+        "H3": {
+          "difference": 36.497302,
+          "adjusted_interval": [
+            7.99345,
+            76.116951
+          ],
+          "matches_package_95": true
+        },
+        "H5": {
+          "difference": 42.969183,
+          "adjusted_interval": [
+            17.962536,
+            74.491271
+          ],
+          "matches_package_95": true
+        },
+        "H4": {
+          "u": 0.069844,
+          "pairs_within": 3
+        },
+        "session_reference_cv": 0.032117,
+        "flop_matching_problems": 0
+      },
+      "result": "PASS"
+    }
+  ],
+  "scenarios_total": 10,
+  "scenarios_passed": 10,
+  "smoke_check": {
+    "description": "package run on config.small.yaml with --proxy-only (no sensor read; software check only)",
+    "checks": {
+      "package_exit_code": {
+        "expected": 0,
+        "obtained": 0,
+        "result": "PASS"
+      },
+      "metrics_status": {
+        "expected": "SMOKE_ONLY",
+        "obtained": "SMOKE_ONLY",
+        "result": "PASS"
+      },
+      "excluded_as_not_confirmatory": {
+        "expected": true,
+        "obtained": true,
+        "result": "PASS"
+      },
+      "analysis_ran_on_package_output": {
+        "expected": true,
+        "obtained": true,
+        "result": "PASS"
+      }
+    },
+    "result": "PASS"
+  },
+  "all_pass": true
+}

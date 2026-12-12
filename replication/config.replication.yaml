@@ -1,0 +1,59 @@
+# Replication of GAI-001 JouleLedger: replication-only settings.
+# The original config.yaml is used unchanged for every attempt. Nothing here overrides it.
+study: GAI-001
+original_config: config.yaml
+
+# Pre-freeze digests of the frozen original inputs as they stand in the public repository
+# https://github.com/dspraneeth07/Energy-Per-FLOP-Dispersion, the only place a real attempt runs
+# (recipe in rep_common.py and in Section 11).
+frozen_digests:
+  config_yaml: 7d63c9849dd1eb62c6ad85d3c0f84853fb568013419809d5a184422ceb3feeac
+  source_tree: d4ac9cb75ea370bdb2361911452c16796c7f774f898046104176659bf1e4c12d
+
+# The same two digests in the author's working copy, where the original sessions ran. Checked only in that
+# layout, where the gate wrapper refuses every real attempt.
+original_working_copy_digests:
+  config_yaml: 7d63c9849dd1eb62c6ad85d3c0f84853fb568013419809d5a184422ceb3feeac
+  source_tree: b9ad531b7f49bab8b4cb4a9c7c2beedcfe7f022c8e0f8d9913c120930c40a888
+
+# Launch checks (decision D2).
+environment:
+  python: 3.14.6
+  torch: 2.14.0+cu130
+  require_ac_power: true
+
+# Quiet-machine gate taken from GAI-007 (change C1, decision D3).
+gate:
+  browsers: [chrome.exe, msedge.exe, firefox.exe]
+  cpu_percent_below: 15.0
+  sample_seconds: 10.0
+  cooldown_seconds: 120.0
+  poll_seconds: 20.0
+  max_wait_seconds: 43200.0
+
+# Attempt rule (decisions D1, D5, D6).
+attempts:
+  cap: 3
+  runs_folder: replication/runs
+  package_wait_quiet_minutes: 60
+
+# Analysis constants of the replication (change C4, decision D4, D7).
+analysis:
+  alpha: 0.05
+  secondary_family: [H2, H3, H5]
+  mape_bootstrap: 10000
+  h4_pairs: 10
+  # Values repeated from config.yaml. The guard refuses to run if any differs from config.yaml.
+  mirrors:
+    seed: 20261107
+    blocks: 10
+    bootstrap: 10000
+    coefficient_bootstrap: 500
+    primary_batch: 64
+    budget_flops: 6150000000
+    flop_tolerance: 0.02
+    secondary_budget_ratio: 0.25
+    secondary_tolerance: 0.10
+    minimum_effect_mape_points: 5.0
+    h1: {claim: 3.0, ci_floor: 2.0, "null": 1.5}
+    quality: {max_reference_cv: 0.10, max_foreign_cores: 10.0}

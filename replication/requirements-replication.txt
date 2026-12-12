@@ -1,0 +1,13 @@
+# Replication pins for GAI-001 JouleLedger. Python 3.14.6.
+# Identical to ../requirements.txt except torch: the original sessions recorded torch 2.14.0+cu130,
+# so the replication pins that build (decision D2). It runs on the CPU device only; the package hides
+# every GPU at import unless JOULELEDGER_DEVICE=cuda is set, and the gate wrapper removes that variable.
+--extra-index-url https://download.pytorch.org/whl/cu130
+numpy==2.5.1
+scipy==1.18.0
+torch==2.14.0+cu130
+PyYAML==6.0.3
+matplotlib==3.11.1
+psutil==7.2.2
+jsonschema==4.26.0
+pytest==9.1.1

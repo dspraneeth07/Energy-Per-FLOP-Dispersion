@@ -1,6 +1,6 @@
 # Amendment 1 (2026-12-14)
 
-Filed as an update to the OSF registration [osf.io/gx3zn](https://osf.io/gx3zn/) before any replication data was collected.
+Written on 2026-12-14, before any replication data was collected. It takes effect once it is filed as an update to the OSF registration [osf.io/gx3zn](https://osf.io/gx3zn/); no replication session runs before then.
 
 1. **Turbo disabled.** The Balanced power plan is kept, with processor boost mode "Disabled" and maximum processor state 99% on AC. This departs from the original sessions, which ran with turbo on. The replication result is reported as obtained with turbo off.
 2. **Frequency and temperature logged.** CPU frequency (Windows performance counters, 1 s) and CPU package temperature (HWiNFO64, 2 s) are logged for the whole attempt and aligned to the energy windows by timestamp. This is a diagnostic only. If the log shows the CPU running above base clock during measured blocks, the verdict block states "turbo not held". The verdict calculation, the 10% stability rule and the attempt rule are unchanged.

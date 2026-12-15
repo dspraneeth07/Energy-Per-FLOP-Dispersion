@@ -86,7 +86,7 @@ The replication code (gate wrapper, replication analysis, simulator, dry run and
 
 **Timeline:** study conducted 8 November 2026 · code published 12 December 2026 · replication preregistered on OSF 12 December 2026
 
-**Amendment 1** ([`prereg/AMENDMENT-1.md`](prereg/AMENDMENT-1.md), written before any replication data; it takes effect once filed on OSF): turbo off, CPU frequency and temperature logging, and background activity paused during each attempt. It follows suggestions from Sebastian Kiss.
+**Amendment 1** ([`prereg/AMENDMENT-1.md`](prereg/AMENDMENT-1.md), filed on OSF as version 2 of the registration on 2026-12-15, before any replication data): turbo off, CPU frequency and temperature logging, and background activity paused during each attempt. It follows suggestions from Sebastian Kiss.
 
 
 Every command runs from the repository root:
